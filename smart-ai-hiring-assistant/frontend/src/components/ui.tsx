@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import { AlertTriangle, Inbox, Loader2 } from "lucide-react";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { forwardRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 import { fmt } from "../lib/format";
 import type { Task } from "../lib/types";
 
@@ -86,15 +86,19 @@ export function Field({ label, hint, children, error }: { label: string; hint?: 
   );
 }
 const control = "w-full rounded-control border border-line bg-raised px-3 py-2 text-sm text-ink placeholder:text-muted/70 focus:border-cyan focus:outline-none";
-export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={clsx(control, p.className)} />;
-export const Textarea = (p: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...p} className={clsx(control, "font-sans", p.className)} />;
-export function Select({ options, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }) {
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(p, ref) {
+  return <input ref={ref} {...p} className={clsx(control, p.className)} />;
+});
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea(p, ref) {
+  return <textarea ref={ref} {...p} className={clsx(control, "font-sans", p.className)} />;
+});
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement> & { options: { value: string; label: string }[] }>(function Select({ options, ...p }, ref) {
   return (
-    <select {...p} className={clsx(control, p.className)}>
+    <select ref={ref} {...p} className={clsx(control, p.className)}>
       {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
     </select>
   );
-}
+});
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
